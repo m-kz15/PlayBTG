@@ -6153,7 +6153,7 @@ window.onload = function() {
 
 			if (!navigator.userAgent.match(/iPhone|iPad|Android/)) {
 				scene.addEventListener('touchstart', function() {
-					if (my.category == 9 && (my.fullFireFlg || my.firecnt > 0 || BulletCountByTank(this.num) > 0) || my.shotNGflg) return;
+					if (my.category == 9 && (my.fullFireFlg || my.firecnt > 0) || my.shotNGflg) return;
 					my._Attack();
 				})
 			}
@@ -6168,7 +6168,7 @@ window.onload = function() {
 								this._Damage();
 
 								if ((inputManager.checkButton("A") == inputManager.keyStatus.DOWN)) {
-									if (this.category == 9 && (this.fullFireFlg || this.firecnt > 0 || BulletCountByTank(this.num) > 0) || this.shotNGflg) return;
+									if (this.category == 9 && (this.fullFireFlg || this.firecnt > 0)) return;
 									if (this.shotNGflg) return;
 									this._Attack();
 								}
@@ -6300,8 +6300,9 @@ window.onload = function() {
 		},
 		_Attack: function() {
 			if (WorldFlg && gameStatus == 0) { //  処理しても良い状態か
-				const count = BulletBase.collection.filter(b => b.num === this.num).length;
-				if (count < this.bulMax && deadFlgs[this.num] == false){
+				if (deadFlgs[this.num]) return;
+				const count = BulletCountByTank(this.num);
+				if (count < this.bulMax){
 					this.shotStopFlg = true;
 					
 					if (this.category == 9) {
@@ -6582,9 +6583,7 @@ window.onload = function() {
 
 					// 射撃
 					if (!this.shotNGflg && this.fireFlg && this.time % this.fireLate === 0) {
-						if (Math.floor(Math.random() * this.bulMax + 1) > BulletCountByTank(this.num) + Math.floor(Math.random() * 3)) {
-							this._Attack();
-						}
+						this._Attack();
 					}
 
 					// 移動処理
@@ -6646,8 +6645,11 @@ window.onload = function() {
 		},
 		_Attack: function () {
 			if (gameMode == -1 && Math.floor(Math.random() * 3)) return;
-			const count = BulletBase.collection.filter(b => b.num === this.num).length;
-			if (count < this.bulMax && !deadFlgs[this.num]){
+			if (deadFlgs[this.num]) return;
+			const count = BulletCountByTank(this.num);
+			if (count >= this.bulMax) return;
+			const fireChance = 0.6 * ((this.bulMax - count) / this.bulMax);
+			if (Math.random() < fireChance){
 				this.shotStopFlg = true;
 				new BulletCol(this.shotSpeed, this.ref, this.cannon, this.category, this.num)._Shot();
 				this.time += Math.floor(Math.random() * 3);
@@ -6924,9 +6926,7 @@ window.onload = function() {
 								
 								if (!this.shotNGflg) {
 									if (this.time % this.fireLate == 0 && this.fireFlg) {
-										if (Math.floor(Math.random() * this.bulMax * 2) > BulletCountByTank(this.num)) {
-											this._Attack();
-										}
+										this._Attack();
 									}
 								}
 
@@ -7030,8 +7030,11 @@ window.onload = function() {
 		},
 		_Attack: function() {
 			if (gameMode == -1 && Math.floor(Math.random() * 3)) return;
-			const count = BulletBase.collection.filter(b => b.num === this.num).length;
-			if (count < this.bulMax && !deadFlgs[this.num]){
+			if (deadFlgs[this.num]) return;
+			const count = BulletCountByTank(this.num);
+			if (count >= this.bulMax) return;
+			const fireChance = 0.6 * ((this.bulMax - count) / this.bulMax);
+			if (Math.random() < fireChance){
 				this.shotStopFlg = true;
 				new BulletCol(this.shotSpeed, this.ref, this.cannon, this.category, this.num)._Shot();
 				this.time += Math.floor(Math.random() * 5);
@@ -7063,11 +7066,6 @@ window.onload = function() {
 						(c.num === this.num && !this.defFlg[1]) ||
 						(c.num !== 0 && c.num !== this.num && !this.defFlg[2])) continue;
 
-					/*const dist = (function Instrumentation(weak, target1, target2) {
-						const dist1 = Get_Distance(weak, target1);
-						const dist2 = Get_Distance(weak, target2);
-						return dist1 >= dist2 ? dist2 : null;
-					})(this.weak, this.attackTarget, c);*/
 					const dist = getCloserDistance(this.weak, this.attackTarget, c);
 					if (dist == null) continue;
 
@@ -7330,9 +7328,7 @@ window.onload = function() {
 					}
 
 					if (!this.shotNGflg && this.time % this.fireLate === 0 && this.fireFlg) {
-						if (Math.floor(Math.random() * this.bulMax * 2) > BulletCountByTank(this.num)) {
-							this._Attack();
-						}
+						this._Attack();
 					}
 
 					if (this.moveSpeed > 0 && this.time % 5 === 0) {
@@ -7420,8 +7416,11 @@ window.onload = function() {
 
 		_Attack: function () {
 			if (gameMode == -1 && Math.floor(Math.random() * 3)) return;
-			const count = BulletBase.collection.filter(b => b.num === this.num).length;
-			if (count < this.bulMax && !deadFlgs[this.num]){
+			if (deadFlgs[this.num]) return;
+			const count = BulletCountByTank(this.num);
+			if (count >= this.bulMax) return;
+			const fireChance = 0.2 + 0.5 * ((this.bulMax - count) / this.bulMax);
+			if (Math.random() < fireChance){
 				this.shotStopFlg = true;
 				if (this.category === 5) this._ResetAim();
 				new BulletCol(this.shotSpeed, this.ref, this.cannon, this.category, this.num)._Shot();
@@ -7500,11 +7499,6 @@ window.onload = function() {
 						(c.num === this.num && !this.defFlg[1]) ||
 						(c.num !== 0 && c.num !== this.num && !this.defFlg[2])) continue;
 
-					/*const dist = (function Instrumentation(weak, target1, target2) {
-						const dist1 = Get_Distance(weak, target1);
-						const dist2 = Get_Distance(weak, target2);
-						return dist1 >= dist2 ? dist2 : null;
-					})(this.weak, this.attackTarget, c);*/
 					const dist = getCloserDistance(this.weak, this.attackTarget, c);
 					if (dist == null) continue;
 
@@ -7620,9 +7614,7 @@ window.onload = function() {
 								
 								if (!this.shotNGflg) {
 									if (this.time % this.fireLate == 0 && ((this.fireFlg && BulletCountByTank(this.num) <= 0) || this.fullFireFlg)) {
-										if (Math.floor(Math.random() * this.bulMax * 2) > BulletCountByTank(this.num) || this.fullFireFlg) {
-											this._Attack();
-										}
+										this._Attack();
 									}
 								}
 
@@ -7658,11 +7650,14 @@ window.onload = function() {
 		},
 		_Attack: function() {
 			if (!this.fullFireFlg && gameMode == -1 && Math.floor(Math.random() * 3)) return;
-			const count = BulletBase.collection.filter(b => b.num === this.num).length;
-			if (count < this.bulMax && !deadFlgs[this.num]){
+			if (deadFlgs[this.num]) return;
+			const count = BulletCountByTank(this.num);
+			if (count >= this.bulMax) return;
+			const fireChance = 0.5 * ((this.bulMax - count) / this.bulMax);
+			if (Math.random() < fireChance || this.fullFireFlg){
 				this.fullFireFlg = true;
 				this.shotStopFlg = true;
-				this.cannon.rotation += (Math.floor(Math.random() * 3) - 1) * ((BulletCountByTank(this.num) + 1)*2);
+				this.cannon.rotation += (Math.floor(Math.random() * 3) - 1) * ((count + 1)*2);
 				//new BulletCol(this.shotSpeed, this.ref, this.cannon, this.category, this.num)._Shot();
 				new PhysBulletCol(this.shotSpeed, this.ref, this.cannon, this.category, this.num, this.cursor)._Shot();
 				this.firecnt++;
@@ -7920,7 +7915,7 @@ window.onload = function() {
 
 						if (!this.shotNGflg && this.fireFlg && this.time % this.fireLate === 0) {
 							const idx = Math.floor(Math.random() * this.bulMax);
-							const count = BulletBase.collection.filter(b => b.num === this.num).length;
+							const count = BulletCountByTank(this.num);
 							if (idx >= count){
 								this._Attack();
 							}
@@ -7947,8 +7942,9 @@ window.onload = function() {
 
 		_Attack: function () {
 			if (gameMode == -1 && Math.random() < 0.33) return;
-			const count = BulletBase.collection.filter(b => b.num === this.num).length;
-			if (count < this.bulMax && !deadFlgs[this.num]){
+			if (deadFlgs[this.num]) return;
+			const count = BulletCountByTank(this.num);
+			if (count < this.bulMax){
 				this.shotStopFlg = true;
 				new BulletCol(this.shotSpeed, this.ref, this.cannon, this.category, this.num)._Shot();
 
@@ -8405,9 +8401,7 @@ window.onload = function() {
 
 								if (!this.shotNGflg) {
 									if (this.time % this.fireLate == 0 && this.fireFlg) {
-										if (Math.floor(Math.random() * this.bulMax * 2) > BulletCountByTank(this.num)) {
-											this._Attack();
-										}
+										this._Attack();
 									}
 								}
 
@@ -8590,8 +8584,11 @@ window.onload = function() {
 		},
 		_Attack: function() {
 			if (gameMode == -1 && Math.floor(Math.random() * 3)) return;
-			const count = BulletBase.collection.filter(b => b.num === this.num).length;
-			if (count < this.bulMax && !deadFlgs[this.num]){
+			if (deadFlgs[this.num]) return;
+			const count = BulletCountByTank(this.num);
+			if (count >= this.bulMax) return;
+			const fireChance = 0.7 * ((this.bulMax - count) / this.bulMax);
+			if (Math.random() < fireChance){
 				this._ResetAim();
 				this.shotStopFlg = true;
 				new BulletCol(this.shotSpeed, this.ref, this.cannon, this.category, this.num)._Shot();
@@ -8643,11 +8640,6 @@ window.onload = function() {
 						(c.num === this.num && !this.defFlg[1]) ||
 						(c.num !== 0 && c.num !== this.num && !this.defFlg[2])) continue;
 
-					/*const dist = (function Instrumentation(weak, target1, target2) {
-						const dist1 = Get_Distance(weak, target1);
-						const dist2 = Get_Distance(weak, target2);
-						return dist1 >= dist2 ? dist2 : null;
-					})(this.weak, this.attackTarget, c);*/
 					const dist = getCloserDistance(this.weak, this.attackTarget, c);
 					if (dist == null) continue;
 
@@ -8893,14 +8885,6 @@ window.onload = function() {
 									this.hittingTime = 0;
 								}
 
-								//  爆弾が設置された場合の処理
-								/*if (this.bomSetFlg) {
-									this.bomReload++;
-									if (this.bomReload > 60) { //  1秒後再設置可能にする
-										this.bomSetFlg = false;
-									}
-								}*/
-
 								if (this.shotStopFlg) {
 									this.shotStopTime++;
 									if (this.shotStopTime > 10) {
@@ -8938,9 +8922,7 @@ window.onload = function() {
 
 								if (!this.shotNGflg) {
 									if (this.time % this.fireLate == 0 && this.fireFlg) {
-										if (Math.floor(Math.random() * this.bulMax * 2) > BulletCountByTank(this.num)) {
-											if (scene.time >= 480) this._Attack();
-										}
+										if (scene.time >= 480) this._Attack();
 									}
 								}
 
@@ -9058,8 +9040,11 @@ window.onload = function() {
 		},
 		_Attack: function() {
 			if (gameMode == -1 && Math.floor(Math.random() * 3)) return;
-			const count = BulletBase.collection.filter(b => b.num === this.num).length;
-			if (count < this.bulMax && !deadFlgs[this.num]){
+			if (deadFlgs[this.num]) return;
+			const count = BulletCountByTank(this.num);
+			if (count >= this.bulMax) return;
+			const fireChance = 0.7 * ((this.bulMax - count) / this.bulMax);
+			if (Math.random() < fireChance){
 				this._ResetAim();
 				this.shotStopFlg = true;
 				new BulletCol(this.shotSpeed, this.ref, this.cannon, this.category, this.num)._Shot();
@@ -9135,11 +9120,6 @@ window.onload = function() {
 						(c.num === this.num && !this.defFlg[1]) ||
 						(c.num !== 0 && c.num !== this.num && !this.defFlg[2])) continue;
 
-					/*const dist = (function Instrumentation(weak, target1, target2) {
-						const dist1 = Get_Distance(weak, target1);
-						const dist2 = Get_Distance(weak, target2);
-						return dist1 >= dist2 ? dist2 : null;
-					})(this.weak, this.attackTarget, c);*/
 					const dist = getCloserDistance(this.weak, this.attackTarget, c);
 					if (dist == null) continue;
 
@@ -9390,9 +9370,7 @@ window.onload = function() {
 
 								if (!this.shotNGflg) {
 									if (this.time % this.fireLate == 0 && (this.fireFlg || this.fullFireFlg)) {
-										if (Math.floor(Math.random() * this.bulMax * 2) > BulletCountByTank(this.num) || this.fullFireFlg) {
-											this._Attack();
-										}
+										this._Attack();
 									}
 								}
 
@@ -9487,8 +9465,11 @@ window.onload = function() {
 		},
 		_Attack: function() {
 			if (!this.fullFireFlg && gameMode == -1 && Math.floor(Math.random() * 3)) return;
-			const count = BulletBase.collection.filter(b => b.num === this.num).length;
-			if (count < this.bulMax && !deadFlgs[this.num]){
+			if (deadFlgs[this.num]) return;
+			const count = BulletCountByTank(this.num);
+			if (count >= this.bulMax) return;
+			const fireChance = 0.2 + 0.6 * ((this.bulMax - count) / this.bulMax);
+			if (count < this.bulMax || this.fullFireFlg){
 				this.shotStopFlg = true;
 				if (Math.floor(Math.random() * 3) == 0 && gameMode > 0) this._ResetAim();
 				new BulletCol(this.shotSpeed, this.ref, this.cannon, this.category, this.num)._Shot();
@@ -9557,11 +9538,6 @@ window.onload = function() {
 						(c.num === this.num && !this.defFlg[1]) ||
 						(c.num !== 0 && c.num !== this.num && !this.defFlg[2])) continue;
 
-					/*const dist = (function Instrumentation(weak, target1, target2) {
-						const dist1 = Get_Distance(weak, target1);
-						const dist2 = Get_Distance(weak, target2);
-						return dist1 >= dist2 ? dist2 : null;
-					})(this.weak, this.attackTarget, c);*/
 					const dist = getCloserDistance(this.weak, this.attackTarget, c);
 					if (dist == null) continue;
 
@@ -9845,9 +9821,7 @@ window.onload = function() {
 
 								if (!this.shotNGflg) {
 									if (this.time % this.fireLate == 0 && (this.fireFlg || this.fullFireFlg)) {
-										if (Math.floor(Math.random() * this.bulMax * 2) > BulletCountByTank(this.num) || this.fullFireFlg) {
-											this._Attack();
-										}
+										this._Attack();
 									}
 								}
 
@@ -9965,8 +9939,11 @@ window.onload = function() {
 		},
 		_Attack: function() {
 			if (!this.fullFireFlg && gameMode == -1 && Math.floor(Math.random() * 3)) return;
-			const count = BulletBase.collection.filter(b => b.num === this.num).length;
-			if (count < this.bulMax && !deadFlgs[this.num]){
+			if (deadFlgs[this.num]) return;
+			const count = BulletCountByTank(this.num);
+			if (count >= this.bulMax) return;
+			const fireChance = 0.2 + 0.8 * ((this.bulMax - count) / this.bulMax);
+			if (Math.random() < fireChance || this.fullFireFlg){
 				this.shotStopFlg = true;
 				if (Math.floor(Math.random() * 2) == 0 && gameMode > 0) this._ResetAim();
 
@@ -9983,7 +9960,7 @@ window.onload = function() {
 						this.firecnt++;
 					}
 				}
-				if (BulletCountByTank(this.num) % 2 == 0){
+				if (count % 2 == 0){
 					new PhysBulletCol(this.shotSpeed, this.ref, this.cannon, this.category, this.num, this.cursor)._Shot();
 				}
 				else{
@@ -10103,11 +10080,6 @@ window.onload = function() {
 						(c.num === this.num && !this.defFlg[1]) ||
 						(c.num !== 0 && c.num !== this.num && !this.defFlg[2])) continue;
 
-					/*const dist = (function Instrumentation(weak, target1, target2) {
-						const dist1 = Get_Distance(weak, target1);
-						const dist2 = Get_Distance(weak, target2);
-						return dist1 >= dist2 ? dist2 : null;
-					})(this.weak, this.attackTarget, c);*/
 					const dist = getCloserDistance(this.weak, this.attackTarget, c);
 					if (dist == null) continue;
 
@@ -10650,9 +10622,7 @@ window.onload = function() {
 								
 								if (!this.shotNGflg && !this.bomSetFlg) {
 									if (this.time % this.fireLate == 0 && this.fireFlg) {
-										if (Math.floor(Math.random() * this.bulMax * 2) > BulletCountByTank(this.num) || this.escapeFlg) {
-											this._Attack();
-										}
+										this._Attack();
 									}
 								}
 
@@ -10874,8 +10844,11 @@ window.onload = function() {
 		},
 		_Attack: function() {
 			if (gameMode == -1 && Math.floor(Math.random() * 3)) return;
-			const count = BulletBase.collection.filter(b => b.num === this.num).length;
-			if (count < this.bulMax && !deadFlgs[this.num]){
+			if (deadFlgs[this.num]) return;
+			const count = BulletCountByTank(this.num);
+			if (count >= this.bulMax) return;
+			const fireChance = 0.6 * ((this.bulMax - count) / this.bulMax);
+			if (Math.random() < fireChance || this.escapeFlg){
 				if (count >= this.bulMax-2 && this.attackTarget.name == "Entity") return;
 				this.shotStopFlg = true;
 				this._ResetAim();
@@ -11026,11 +10999,7 @@ window.onload = function() {
 					if (c.num == this.target.num && !this.defFlg[0]) continue;
 					if (c.num == this.num && !this.defFlg[1]) continue;
 					if (!(c.num == this.target.num || c.num == this.num) && !this.defFlg[2]) continue;
-					/*const dist = (function Instrumentation(weak, target1, target2) {
-						const dist1 = Get_Distance(weak, target1);
-						const dist2 = Get_Distance(weak, target2);
-						return dist1 >= dist2 ? dist2 : null;
-					})(this.weak, this.attackTarget, c);*/
+
 					const dist = getCloserDistance(this.weak, this.attackTarget, c);
 					if (dist == null) continue;
 
@@ -13334,6 +13303,21 @@ window.onload = function() {
                 else if (deadFlgs[0]) {
                     this.handleDefeat();
                 }
+				/*else{
+					var x = (game.width / 2) - (tankEntity[0].x + tankEntity[0].width / 2);
+					var y = (game.height / 2) - (tankEntity[0].y + tankEntity[0].height / 2);
+
+					// 40x30マスの端より外側が表示されないようにカメラ位置を制限
+					var mapWidth = this.backgroundMap.width;  // 2560px
+					var mapHeight = this.backgroundMap.height; // 1920px
+
+					x = Math.min(0, Math.max(game.width - mapWidth, x));
+					y = Math.min(0, Math.max(game.height - mapHeight, y));
+
+					// ステージグループの位置を更新
+					this.x = x;
+					this.y = y;
+				}*/
             }
 
             // 勝利後の遷移
