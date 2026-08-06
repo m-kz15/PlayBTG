@@ -387,7 +387,7 @@ const Categorys = {
 		180, //elitegray
 		90, //elitegreen
 		360, //snow
-		200, //elitered
+		150, //elitered
 		180, //pink
 		90, //sand
 		90, //random
@@ -435,7 +435,7 @@ const Categorys = {
 		[360, 250, 200], //elitegray
 		[0, 0, 0], //elitegreen
 		[300, 200, 200], //snow
-		[420, 360, 360], //elitered
+		[420, 300, 360], //elitered
 		[0, 0, 0], //pink
 		[250, 0, 0], //sand
 		[500, 0, 300], //random
@@ -451,7 +451,7 @@ const Categorys = {
 		[true, 320, 230, 180], //elitegray
 		[false, 0, 0, 0], //elitegreen
 		[true, 200, 200, 180], //snow
-		[true, 380, 300, 300], //elitered
+		[true, 380, 240, 300], //elitered
 		[false, 0, 0, 0], //pink
 		[true, 280, 0, 0], //sand
 		[true, 400, 0, 280], //random
@@ -1626,11 +1626,11 @@ class Vpad {
         //方向キー作成
         new DirKey(this.pad, this.input, height);
 
-        //Aボタン
+        //Bボタン
         let style = {
             width: `${height * 0.5}px`,
             height: `${height * 0.5}px`,
-            right: `${height * 0.5}px`,
+            right: `${height * 0.35}px`,
             top: `${height * 0.4}px`,
             borderRadius: "50%",
             borderColor: '#88f',
@@ -1638,12 +1638,12 @@ class Vpad {
         }
         new ActBtn(this.pad, this.input, "A", "B", style);
 
-        //Bボタン
+        //Aボタン
         style = {
-            width: `${height * 0.5}px`,
-            height: `${height * 0.5}px`,
+            width: `${height * 0.45}px`,
+            height: `${height * 0.45}px`,
             right: `${height * 0.05}px`,
-            top: `${height * 0.1}px`,
+            top: `${height * 0}px`,
             borderRadius: "50%",
             borderColor: '#f44',
             color: '#fff'
@@ -1654,7 +1654,7 @@ class Vpad {
         style = {
             width: `${height * 0.3}px`,
             height: `${height * 0.15}px`,
-            right: `${height * 0.45}px`,
+            right: `${height * 0.5}px`,
             top: `${height * -0.05}px`,
             borderRadius: `${height * 0.15 * 0.5}px`,
             borderColor: '#aaa',
@@ -7983,8 +7983,6 @@ window.onload = function() {
 		initialize: function(x, y, category, num, scene) {
 			TankBase.call(this, x, y, category, num, scene);
 
-			//if(gameMode == 2)this.weak.scale(0.6, 0.6);
-
 			var that = this;
 
 			this.around = new InterceptAround(this);
@@ -11013,7 +11011,7 @@ window.onload = function() {
 								}
 								if (this.escRange[0] == true && this.escRange[1] != 0) {
 									if (dist < this.escRange[1]) {
-										if (Search(c, this, 90, this.escRange[1])) {
+										if (Search(c, this, 120, this.escRange[1])) {
 											this.escapeTarget = c;
 											this.escapeFlg = true;
 										}
