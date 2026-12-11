@@ -103,7 +103,7 @@ let changePermitNum = [
 	39,	//8
 	30,	//9
 	47,	//10
-	99,	//11
+	79,	//11
 	99,	//12
 	99	//13
 ];
@@ -538,7 +538,27 @@ const stagePath = [
 	'./stage/stage56.js',
 	'./stage/stage57.js',
 	'./stage/stage58.js',
-	'./stage/stage59.js'
+	'./stage/stage59.js',
+	'./stage/stage60.js',
+	'./stage/stage61.js',
+	'./stage/stage62.js',
+	'./stage/stage63.js',
+	'./stage/stage64.js',
+	'./stage/stage65.js',
+	'./stage/stage66.js',
+	'./stage/stage67.js',
+	'./stage/stage68.js',
+	'./stage/stage69.js',
+	'./stage/stage70.js',
+	'./stage/stage71.js',
+	'./stage/stage72.js',
+	'./stage/stage73.js',
+	'./stage/stage74.js',
+	'./stage/stage75.js',
+	'./stage/stage76.js',
+	'./stage/stage77.js',
+	'./stage/stage78.js',
+	'./stage/stage79.js'
 ];
 
 class Vector2 {
@@ -2347,6 +2367,22 @@ window.onload = function() {
 		return false;
 	}
 
+	const SurfaceCache = {};
+	function cachedSurface(key, w, h, draw) {
+		if (!SurfaceCache[key]) {
+			const s = new Surface(w, h);
+			draw(s.context);
+			SurfaceCache[key] = s;
+		}
+		return SurfaceCache[key];
+	}
+	/* Surfaceキャッシュ化の例
+	this.image = cachedSurface('smoke', 12, 12, ctx => {
+		ctx.beginPath();
+		ctx.fillStyle = 'rgba(192,192,192,1)';
+		ctx.arc(6, 6, 6, 0, Math.PI * 2, true);
+		ctx.fill();
+	}); */
 
 	var Wall = Class.create(PhyBoxSprite, {
 		initialize: function(width, height, x, y, name, scene) {
@@ -2488,7 +2524,27 @@ window.onload = function() {
 
 	function createHoleSurface() {
 		const size = 64;
-		const surface = new Surface(size, size);
+		const surface = cachedSurface('hole', size, size, ctx => {
+			ctx.clearRect(0, 0, size, size);
+
+			// グラデーションで縁取り付きの楕円を描画
+			const centerX = size / 2;
+			const centerY = size / 2 + 8; // 少し下に寄せる
+			const radiusX = 30;
+			const radiusY = 24;
+
+			// 楕円の縁取りグラデーション
+			const grad = ctx.createRadialGradient(centerX, centerY + 15, 15, centerX, centerY, radiusX);
+			grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+			grad.addColorStop(0.6, 'rgba(0, 0, 0, 0.6)');
+			grad.addColorStop(1, 'rgba(0, 0, 0, 0.4)');
+
+			ctx.fillStyle = grad;
+			ctx.beginPath();
+			ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, Math.PI * 2);
+			ctx.fill();
+		});
+		/*const surface = new Surface(size, size);
 		const ctx = surface.context;
 
 		ctx.clearRect(0, 0, size, size);
@@ -2508,7 +2564,7 @@ window.onload = function() {
 		ctx.fillStyle = grad;
 		ctx.beginPath();
 		ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, Math.PI * 2);
-		ctx.fill();
+		ctx.fill();*/
 
 		return surface;
 	}
@@ -4603,7 +4659,16 @@ window.onload = function() {
 		},
 
 		_createRangeImage: function(color) {
-			const surface = new Surface(this.width, this.height);
+			const surface = cachedSurface('explosionRange', this.width, this.height, ctx => {
+				ctx.beginPath();
+				ctx.arc(this.radius, this.radius, this.radius, 0, Math.PI * 2, true);
+				ctx.strokeStyle = color;
+				ctx.lineWidth = 4;
+				ctx.stroke();
+				ctx.fillStyle = 'rgba(180, 0, 0, 0.3)';
+				ctx.fill();
+			});
+			/*const surface = new Surface(this.width, this.height);
 			const ctx = surface.context;
 			ctx.beginPath();
 			ctx.arc(this.radius, this.radius, this.radius, 0, Math.PI * 2, true);
@@ -4611,7 +4676,7 @@ window.onload = function() {
 			ctx.lineWidth = 4;
 			ctx.stroke();
 			ctx.fillStyle = 'rgba(180, 0, 0, 0.3)';
-			ctx.fill();
+			ctx.fill();*/
 			return surface;
 		},
 
@@ -4644,7 +4709,20 @@ window.onload = function() {
 			this.scaleX = this.scaleY = 0.1;
 
 			// 爆風サークル描画（グラデーション）
-			const surface = new Surface(200, 200);
+			const surface = cachedSurface('bombExplosion', 200, 200, ctx => {
+				const grad = ctx.createRadialGradient(100, 50, 15, 100, 100, 100);
+				grad.addColorStop(0, 'rgba(255, 255, 200, 1)');
+				grad.addColorStop(0.1, 'rgba(255, 255, 0, 0.9)');
+				grad.addColorStop(0.4, 'rgba(255, 120, 0, 0.75)');
+				grad.addColorStop(0.6, 'rgba(255, 80, 0, 0.6)');
+				grad.addColorStop(0.85, 'rgba(220, 0, 0, 0.4)');
+				grad.addColorStop(1, 'rgba(180, 0, 0, 0)');
+				ctx.fillStyle = grad;
+				ctx.beginPath();
+				ctx.arc(100, 100, 100, 0, Math.PI * 2);
+				ctx.fill();
+			});
+			/*const surface = new Surface(200, 200);
 			const ctx = surface.context;
 			const grad = ctx.createRadialGradient(100, 50, 15, 100, 100, 100);
 			grad.addColorStop(0, 'rgba(255, 255, 200, 1)');
@@ -4656,7 +4734,7 @@ window.onload = function() {
 			ctx.fillStyle = grad;
 			ctx.beginPath();
 			ctx.arc(100, 100, 100, 0, Math.PI * 2);
-			ctx.fill();
+			ctx.fill();*/
 			this.image = surface;
 
 			// アニメーション
@@ -4818,7 +4896,20 @@ window.onload = function() {
 			this.scaleX = this.scaleY = 0.1;
 
 			// ★ 80×80 用の爆風描画
-			const surface = new Surface(80, 80);
+			const surface = cachedSurface('bulletExplosion', 80, 80, ctx => {
+				const grad = ctx.createRadialGradient(40, 40, 8, 40, 40, 40);
+				grad.addColorStop(0, 'rgba(255, 255, 200, 1)');
+				grad.addColorStop(0.1, 'rgba(255, 255, 0, 0.9)');
+				grad.addColorStop(0.4, 'rgba(255, 120, 0, 0.75)');
+				grad.addColorStop(0.6, 'rgba(255, 80, 0, 0.6)');
+				grad.addColorStop(0.85, 'rgba(220, 0, 0, 0.4)');
+				grad.addColorStop(1, 'rgba(180, 0, 0, 0)');
+				ctx.fillStyle = grad;
+				ctx.beginPath();
+				ctx.arc(40, 40, 40, 0, Math.PI * 2);
+				ctx.fill();
+			});
+			/*const surface = new Surface(80, 80);
 			const ctx = surface.context;
 			const grad = ctx.createRadialGradient(40, 40, 8, 40, 40, 40);
 			grad.addColorStop(0, 'rgba(255, 255, 200, 1)');
@@ -4830,7 +4921,7 @@ window.onload = function() {
 			ctx.fillStyle = grad;
 			ctx.beginPath();
 			ctx.arc(40, 40, 40, 0, Math.PI * 2);
-			ctx.fill();
+			ctx.fill();*/
 			this.image = surface;
 
 			// ★ アニメーション（80×80 用に調整）
@@ -4916,7 +5007,7 @@ window.onload = function() {
 	var TankBoom = Class.create(Sprite,{
 		initialize: function(from){
 			Sprite.call(this, 128, 128);
-			this.image = createExplosionFrames(from.category);
+			this.image = getExplosionFrames(from.category);
 			this.frame = 0;
 			this.moveTo((from.x + from.width / 2) - this.width / 2, (from.y + from.height / 2) - this.height / 2);
 
@@ -5115,6 +5206,11 @@ window.onload = function() {
 		return surface;
 	}
 
+	const ExplosionCache = {};
+	function getExplosionFrames(category) {
+		return ExplosionCache[category] || (ExplosionCache[category] = createExplosionFrames(category));
+	}
+
 	var Target = Class.create(Sprite, {
 		initialize: function(from, scene) {
 			Sprite.call(this, 40, 40);
@@ -5208,11 +5304,17 @@ window.onload = function() {
 			this.opacity = value;
 			this.moveTo(from.x - 3.5, from.y - 1);
 
-			var image = new Surface(this.width, this.height);
+			const image = cachedSurface('smoke', this.width, this.height, ctx => {
+				ctx.beginPath();
+				ctx.fillStyle = 'rgba(192, 192, 192, 1)';
+				ctx.arc(this.width / 2, this.width / 2, this.width / 2, 0, Math.PI * 2, true);
+				ctx.fill();
+			});
+			/*var image = new Surface(this.width, this.height);
 			image.context.beginPath();
 			image.context.fillStyle = 'rgba(192, 192, 192, 1)';
 			image.context.arc(this.width / 2, this.width / 2, this.width / 2, 0, Math.PI * 2, true);
-			image.context.fill();
+			image.context.fill();*/
 
 			this.image = image;
 
@@ -5365,11 +5467,17 @@ window.onload = function() {
 		initialize: function(target) {
 			Sprite.call(this, 60, 60);
 			this.time = 0;
-			var shadow = new Surface(60, 60);
+			const shadow = cachedSurface('flash', 60, 60, ctx => {
+				ctx.beginPath();
+				ctx.fillStyle = 'rgba(180, 180, 255, 1)';
+				ctx.arc(30, 30, 30, 0, Math.PI * 2, true);
+				ctx.fill();
+			});
+			/*var shadow = new Surface(60, 60);
 			shadow.context.beginPath();
 			shadow.context.fillStyle = 'rgba(180, 180, 255, 1)';
 			shadow.context.arc(30, 30, 30, 0, Math.PI * 2, true);
-			shadow.context.fill();
+			shadow.context.fill();*/
 			this.image = shadow;
 			this.originX = 30;
 			this.originY = 30;
@@ -6165,7 +6273,11 @@ window.onload = function() {
 							if (WorldFlg) {
 								this.time++;
 								
-								this._Damage();
+								if(this._Damage()){
+									if (this.category >= 12){
+										this._ResetStatus();
+									}
+								}
 
 								if ((inputManager.checkButton("A") == inputManager.keyStatus.DOWN)) {
 									if (this.category == 9 && (this.fullFireFlg || this.firecnt > 0)) return;
@@ -6370,6 +6482,43 @@ window.onload = function() {
 						}
 					}
 
+				}
+			}
+		},
+		_ResetStatus: function() {
+			let percent = (this.life / Categorys.Life[this.category]);
+			if (this.category == 12){
+				if (percent < 0.25 || this.life == 1) {
+					if (this.moveSpeed > 1) this.moveSpeed = Categorys.MoveSpeed[this.category] + 0.2;
+					//this.fireLate = Categorys.FireLate[this.category] - 10;
+					this.shotSpeed = Categorys.ShotSpeed[this.category] + 5;
+					this.ref = 0;
+					this.reload = Categorys.Reload[this.category] - 30;
+				} else if (percent < 0.5 || this.life == 2) {
+					if (this.moveSpeed > 1) this.moveSpeed = Categorys.MoveSpeed[this.category] - 0.3;
+					//this.fireLate = Categorys.FireLate[this.category] + 5;
+					this.shotSpeed = Categorys.ShotSpeed[this.category] - 1;
+				} else if (percent < 0.75 || this.life == 3) {
+					if (this.moveSpeed > 1) this.moveSpeed = Categorys.MoveSpeed[this.category] + 0.4;
+				}
+			}
+			else{
+				if (percent < 0.35 || this.life == 1) {
+					if (this.moveSpeed > 1) this.moveSpeed = Categorys.MoveSpeed[this.category] + 0.4;
+					//this.fireLate = Categorys.FireLate[this.category] - 8;
+					this.shotSpeed = Categorys.ShotSpeed[this.category] + 3;
+					this.bodyRotSpeed = Categorys.BodyRotSpeed[this.category] + 7;
+					this.ref = 0;
+					this.reload = Categorys.Reload[this.category] - 30;
+					//this.distance = Categorys.Distances[this.category] + 160;
+				} else if (percent < 0.6 || this.life == 2) {
+					if (this.moveSpeed > 1) this.moveSpeed = Categorys.MoveSpeed[this.category] - 0.4;
+					//this.fireLate = Categorys.FireLate[this.category] + 3;
+					this.shotSpeed = Categorys.ShotSpeed[this.category] - 1;
+					this.bodyRotSpeed = Categorys.BodyRotSpeed[this.category] + 4;
+					//this.distance = Categorys.Distances[this.category] + 64;
+				} else if (percent < 0.8 || this.life == 3) {
+					if (this.moveSpeed > 1) this.moveSpeed = Categorys.MoveSpeed[this.category] + 0.2;
 				}
 			}
 		}
@@ -12088,6 +12237,8 @@ window.onload = function() {
 			this.loadData(stageData[0], this._setNullMap());
 			this.collisionData = stageData[2];
 			scene.addChild(this);
+			//this.x = -32;
+			//this.y = -32;
 			return this;
 		},
 		_setNullMap: function() {
@@ -12107,6 +12258,8 @@ window.onload = function() {
 			this.image = game.assets['./image/MapImage/map0.png']
 			this.loadData(this._setNullMap(), this._resetMap());
 			scene.addChild(this);
+			//this.x = -32;
+			//this.y = -32;
 			return this;
 		},
 		_setNullMap: function() {
@@ -13054,6 +13207,10 @@ window.onload = function() {
                     this.spawnEnemyRetry(i);
                 }
             }
+			const cats = new Set([playerType]);
+			for (let i = 4; i < Object.keys(stageData).length; i++) cats.add(stageData[i][2]);
+			let k = 0;
+			cats.forEach(c => setTimeout(() => getExplosionFrames(c), 300 * (k++)));
         },
 
         // -----------------------------
