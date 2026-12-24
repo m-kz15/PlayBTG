@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <!-- enchant.js 関連 -->
+    <script src="../js/enchant/enchant.js"></script>
+    <script src="../js/enchant/Box2dWeb-2.1.a.3.js"></script>
+    <script src="../js/enchant/box2d.enchant.js"></script>
+    <script src="../js/enchant/ui.enchant.js"></script>
+
+    <!-- スタイルシート -->
+    <link rel="stylesheet" href="../css/style.css" id="css">
+
+    <!-- ストレージ -->
+    <script src="../js/strages/WebStrage.js"></script>
+    <script src="../js/strages/Repository.js"></script>
+    <script src="../js/strages/TotalRepository.js"></script>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/state.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/ai.js"></script>
+    <script src="../js/core/boot.js"></script>
+    <script src="../js/core/input.js"></script>
+    <script src="../js/core/enchantPatch.js"></script>
+    <script src="../js/core/audio.js"></script>
+    <script src="../js/entities/refObjects.js"></script>
+    <script src="../js/entities/terrain.js"></script>
+    <script src="../js/entities/tankParts.js"></script>
+    <script src="../js/entities/aim.js"></script>
+    <script src="../js/entities/aimShared.js"></script>
+    <script src="../js/entities/bulletAim.js"></script>
+    <script src="../js/entities/bulletShared.js"></script>
+    <script src="../js/entities/bullets.js"></script>
+    <script src="../js/entities/bombs.js"></script>
+    <script src="../js/effects/explosions.js"></script>
+    <script src="../js/effects/effects.js"></script>
+    <script src="../js/entities/tankHud.js"></script>
+    <script src="../js/entities/tanks/tankShared.js"></script>
+    <script src="../js/entities/tanks/TankBase.js"></script>
+    <script src="../js/entities/tanks/Entity_Type0.js"></script>
+    <script src="../js/entities/tanks/Entity_Type1.js"></script>
+    <script src="../js/entities/tanks/Entity_Type2.js"></script>
+    <script src="../js/entities/tanks/Entity_Type3.js"></script>
+    <script src="../js/entities/tanks/Entity_Type4.js"></script>
+    <script src="../js/entities/tanks/Entity_Type5.js"></script>
+    <script src="../js/entities/tanks/Entity_Type6.js"></script>
+    <script src="../js/entities/tanks/Entity_Type7.js"></script>
+    <script src="../js/entities/tanks/Entity_Type8.js"></script>
+    <script src="../js/entities/tanks/Entity_Type9.js"></script>
+    <script src="../js/entities/tanks/Entity_Type10.js"></script>
+    <script src="../js/entities/items.js"></script>
+    <script src="../js/ui/views.js"></script>
+    <script src="../js/ui/windows.js"></script>
+    <script src="../js/ui/sharedUi.js"></script>
+    <script src="../js/ui/maps.js"></script>
+    <script src="../js/scenes/sceneShared.js"></script>
+    <script src="../js/scenes/SetUpScene.js"></script>
+    <script src="../js/scenes/TitleScene.js"></script>
+    <script src="../js/scenes/TankListScene.js"></script>
+    <script src="../js/scenes/StartScene.js"></script>
+    <script src="../js/scenes/BonusScene.js"></script>
+    <script src="../js/scenes/TestScene.js"></script>
+    <script src="../js/scenes/PauseScene.js"></script>
+
+    <!-- 起動エントリポイント -->
+    <script src="../js/main.js"></script>
+</head>
+<body>
+    <button id="button1">フルスクリーン表示</button>
+    <button id="button2">解除</button>
+    <button id="button3"><h2>ゲームの再起動</h2></button>
+
+<script>
+    // --- iOS 長押し禁止（ここに追加） ---
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    (() => {
+        const isMobile = /iPhone|iPad|Android/.test(navigator.userAgent);
+
+        const b1 = document.getElementById('button1');
+        const b2 = document.getElementById('button2');
+        const b3 = document.getElementById('button3');
+
+        // --- 画面回転の取得（iOS/Android/PC すべて対応） ---
+        const getAngle = () =>
+            screen.orientation?.angle ??
+            window.orientation ??
+            0;
+
+        // --- 初期ボタン表示 ---
+        if (isMobile) {
+            if (Math.abs(getAngle()) === 90) {
+                b3.style.visibility = "hidden";
+                b3.disabled = true;
+            } else {
+                b3.style.animation = "blinking 1s ease-out infinite";
+                b1.style.visibility = "hidden";
+                b1.disabled = true;
+                b2.style.visibility = "hidden";
+                b2.disabled = true;
+            }
+        } else {
+            b3.style.visibility = "hidden";
+            b3.disabled = true;
+        }
+
+        // --- スクロール禁止 ---
+        const noscroll = e => e.preventDefault();
+
+        window.addEventListener('load', () => {
+
+            // --- フルスクリーン ---
+            b1.addEventListener('click', () => {
+                document.addEventListener('touchmove', noscroll, { passive: false });
+                document.addEventListener('wheel', noscroll, { passive: false });
+
+                const el = document.body;
+                (el.requestFullscreen ||
+                el.webkitRequestFullscreen ||
+                el.mozRequestFullScreen ||
+                el.msRequestFullscreen ||
+                el.webkitEnterFullscreen)?.call(el);
+            });
+
+            // --- フルスクリーン解除 ---
+            b2.addEventListener('click', () => {
+                document.removeEventListener('touchmove', noscroll);
+                document.removeEventListener('wheel', noscroll);
+
+                (document.exitFullscreen ||
+                document.webkitExitFullscreen ||
+                document.mozCancelFullScreen ||
+                document.msExitFullscreen)?.call(document);
+            });
+
+            // --- 再起動 ---
+            b3.addEventListener('click', () => {
+                window.location.replace("game_unified.html");
+            });
+        });
+    })();
+</script>
+
+</body>
+</html>
