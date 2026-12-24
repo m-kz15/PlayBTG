@@ -1,0 +1,2 @@
+window.focus();
+enchant();
