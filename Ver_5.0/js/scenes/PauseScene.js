@@ -58,30 +58,14 @@ var PauseScene = Class.create(Scene, {
 
 		save.addEventListener(Event.TOUCH_START, function() {
 			if (confirm("現在の進捗をセーブしますか？\r\nタイトルのつづきからを選択すると現在のステージから再開できます。")) {
-				Repository.data.StageNum = stageNum;
-				Repository.data.Zanki = zanki;
-				Repository.data.Scores = colors;
-				Repository.data.Level = gameMode;
-				Repository.data.Type = playerType;
-				Repository.data.Pattern = stageRandom;
-				Repository.data.UseLife = useLifeSystem;
-				Repository.data.ItemBonus = itemBonus;
-				Repository.save();
+				that._SaveProgress();
 				alert('セーブが完了しました。');
 			}
 		});
 
 		retire.addEventListener(Event.TOUCH_START, function() {
 			if (confirm("本当にリタイアしますか？\r\n※現在の進行状況は保存されます。\r\nタイトルのつづきからを選択すると現在のステージから再開できます。")) {
-				Repository.data.StageNum = stageNum;
-				Repository.data.Zanki = zanki;
-				Repository.data.Scores = colors;
-				Repository.data.Level = gameMode;
-				Repository.data.Type = playerType;
-				Repository.data.Pattern = stageRandom;
-				Repository.data.UseLife = useLifeSystem;
-				Repository.data.ItemBonus = itemBonus;
-				Repository.save();
+				that._SaveProgress();
 				zanki = 0;
 				deadFlgs[0] = true;
 				that._Remove();
@@ -113,6 +97,31 @@ var PauseScene = Class.create(Scene, {
 			}
 		}
 		game.pushScene(this);
+	},
+	_SaveProgress: function() {
+		// 過去のセーブより先のステージか（セーブがない場合も保存する）
+		const savedStage = Repository.getStageNum();
+		const advanceStage = !savedStage || stageNum > savedStage;
+
+		// 過去のセーブがあれば読み込み、上書きしない項目を残す
+		if (savedStage) {
+			Repository.keyName = key;
+			Repository.restore();
+		}
+
+		Repository.data.StageNum = stageNum;
+		Repository.data.Zanki = zanki;
+		Repository.data.Scores = colors;
+		Repository.data.Level = gameMode;
+		Repository.data.Type = playerType;
+		Repository.data.Pattern = stageRandom;
+		Repository.data.UseLife = useLifeSystem;
+		Repository.data.UseLifeSystem = useLifeSystem;
+		if (advanceStage) {
+			// コピーを保存する（このあとの取得で保存内容が変わらないように）
+			Repository.data.ItemBonus = { ...itemBonus };
+		}
+		Repository.save();
 	},
 	_Remove: function() {
 		while (this.firstChild) {

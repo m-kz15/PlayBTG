@@ -123,6 +123,7 @@ var TitleScene = Class.create(Scene, {
 		stageRandom = Repository.data.Pattern;
 		useLifeSystem = Repository.data.UseLife ?? useLifeSystem;
 		itemBonus = Repository.data.ItemBonus;
+		usePowerUpItem = Repository.data.UsePowerUpItem ?? useLifeSystem;
 
 		score = colors.reduce((a, b) => a + b, 0);
 
