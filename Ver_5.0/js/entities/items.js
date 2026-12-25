@@ -5,6 +5,8 @@ const POWERUP_STYLES = [
 	{ label: '移動', color: '#12a84a' }  // 緑
 ];
 const POWERUP_SIZE = 48;
+const POWERUP_MAX_BULMAX = 10; // アイテムで上がる弾数の上限
+const POWERUP_MAX_SHOT_SPEED = 30; // アイテムで上がる弾速の上限
 const POWERUP_MAX_MOVE_SPEED = 3.2; // アイテムで上がる移動速度の上限
 
 // 色付きの丸 + 白い縁 + 効果名 + 上向き矢印
@@ -79,24 +81,25 @@ var PowerUpItem = Class.create(Sprite, {
 					// --- 効果発動 ---
 					const gain = [
 						['bulMax', 1],
-						['shotSpeed', 1.0],
+						['shotSpeed', 0.5],
 						['moveSpeed', 0.1]
 					][item.type];
 					const before = tank[gain[0]];
 					let after = before + gain[1];
-					if (item.type === 2) {
-						// 上限で止める（もともと上限より速い戦車は遅くしない）
-						after = Math.max(before, Math.min(POWERUP_MAX_MOVE_SPEED, Math.round(after * 10) / 10));
+					switch (item.type) {
+						case 0:
+							after = Math.max(before, Math.min(POWERUP_MAX_BULMAX, after));
+							break;
+						case 1:
+							after = Math.max(before, Math.min(POWERUP_MAX_SHOT_SPEED, Math.round(after * 10) / 10));
+							break;
+						case 2:
+							after = Math.max(before, Math.min(POWERUP_MAX_MOVE_SPEED, Math.round(after * 10) / 10));
+							break;
 					}
+					
 					tank[gain[0]] = after;
 					if (tank.num === 0) itemBonus[gain[0]] += after - before; // 自機の実際に増えた分だけ記録
-					/*if (item.type === 0) {
-						tank.bulMax += 1;
-					} else if (item.type === 1) {
-						tank.shotSpeed += 2;
-					} else if (item.type === 2 && tank.moveSpeed < 3.2) {
-						tank.moveSpeed = Math.round((tank.moveSpeed + 0.3) * 10) / 10;
-					}*/
 
 					// 取得音（main.js で preload していない場合は鳴らさない）
 					const se = game.assets['../sound/powerup.wav'];

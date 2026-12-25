@@ -33,7 +33,7 @@ var Block = Class.create(PhyBoxSprite, {
 		this.topimage._Destroy();
 
 		// パワーアップアイテムのドロップ
-		if (Math.floor(Math.random() * 3) == 0 && usePowerUpItem){
+		if (Math.floor(Math.random() * 5) == 0 && usePowerUpItem){
 			let center = Get_Center(this);
 			worldGroup.addChild(new PowerUpItem(center.x - 8, center.y - 8));
 		}
