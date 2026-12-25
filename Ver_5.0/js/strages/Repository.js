@@ -11,7 +11,8 @@ var Repository = {
         Type: 0,
         Pattern: -1,
         UseLife: false,
-        ItemBonus: { bulMax: 0, shotSpeed: 0, moveSpeed: 0 }
+        ItemBonus: { bulMax: 0, shotSpeed: 0, moveSpeed: 0 },
+        UsePowerUpItem: false
     },
 
     restore: function() {
@@ -28,7 +29,8 @@ var Repository = {
                 Type: 0,
                 Pattern: -1,
                 UseLife: false,
-                ItemBonus: { bulMax: 0, shotSpeed: 0, moveSpeed: 0 }
+                ItemBonus: { bulMax: 0, shotSpeed: 0, moveSpeed: 0 },
+                UsePowerUpItem: false
             }
         }
     },
@@ -67,6 +69,9 @@ var Repository = {
     },
     getItemBonus: function(){
         return this.data.ItemBonus;
+    },
+    getUsePowerUpItem: function(){
+        return this.data.UsePowerUpItem;
     }
     /*getCircleName : function(cd) {
         var item = getItemfromList(this.data.CircleNameList, 'xxxxx', cd);
